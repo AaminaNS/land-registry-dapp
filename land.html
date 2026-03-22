@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Land Registry DApp</title>
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.6.0/dist/web3.min.js"></script>
+  <style>
+    body { font-family: Arial; max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    h1 { color: #2c3e50; }
+    h2 { color: #34495e; border-bottom: 1px solid #ccc; padding-bottom: 8px; }
+    input { padding: 8px; margin: 5px; width: 250px; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: 8px 16px; background: #2c3e50; color: white; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+    button:hover { background: #34495e; }
+    #result { margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>🏠 Land Registry DApp</h1>
+
+  <h2>Register Land</h2>
+  <input id="regId" type="number" placeholder="Land ID (e.g. 101)" />
+  <input id="regLocation" type="text" placeholder="Location (e.g. Chennai)" />
+  <input id="regOwner" type="text" placeholder="Owner Name" />
+  <button onclick="registerLand()">Register</button>
+
+  <h2>Search Land</h2>
+  <input id="searchId" type="number" placeholder="Land ID" />
+  <button onclick="getLand()">Search</button>
+
+  <h2>Transfer Ownership</h2>
+  <input id="transferId" type="number" placeholder="Land ID" />
+  <input id="newOwner" type="text" placeholder="New Owner Name" />
+  <button onclick="transferOwnership()">Transfer</button>
+
+  <div id="result">Results will appear here...</div>
+
+  <script>
+    const contractAddress = "0xB9C69cf47CDC56dcb9067d5ac172dE9d067008b4";
+    const abi = [
+      {"constant":false,"inputs":[{"name":"_id","type":"uint256"},{"name":"_location","type":"string"},{"name":"_ownerName","type":"string"}],"name":"registerLand","outputs":[],"type":"function"},
+      {"constant":true,"inputs":[{"name":"_id","type":"uint256"}],"name":"getLand","outputs":[{"name":"","type":"string"},{"name":"","type":"string"}],"type":"function"},
+      {"constant":false,"inputs":[{"name":"_id","type":"uint256"},{"name":"_newOwner","type":"string"}],"name":"transferOwnership","outputs":[],"type":"function"}
+    ];
+
+    const web3 = new Web3("http://127.0.0.1:7545");
+    const contract = new web3.eth.Contract(abi, contractAddress);
+
+    async function registerLand() {
+      const id = document.getElementById("regId").value;
+      const location = document.getElementById("regLocation").value;
+      const owner = document.getElementById("regOwner").value;
+      const accounts = await web3.eth.getAccounts();
+      await contract.methods.registerLand(id, location, owner).send({ from: accounts[0], gas: 300000 });
+      document.getElementById("result").innerHTML = "✅ Land registered successfully!";
+    }
+
+    async function getLand() {
+      const id = document.getElementById("searchId").value;
+      const result = await contract.methods.getLand(id).call();
+      document.getElementById("result").innerHTML = 
+        "📍 Location: " + result[0] + "<br>👤 Owner: " + result[1];
+    }
+
+    async function transferOwnership() {
+      const id = document.getElementById("transferId").value;
+      const newOwner = document.getElementById("newOwner").value;
+      const accounts = await web3.eth.getAccounts();
+      await contract.methods.transferOwnership(id, newOwner).send({ from: accounts[0], gas: 300000 });
+      document.getElementById("result").innerHTML = "✅ Ownership transferred successfully!";
+    }
+  </script>
+</body>
+</html>

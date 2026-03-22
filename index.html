@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My DApp</title>
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.6.0/dist/web3.min.js"></script>
+</head>
+<body>
+  <h1>Hello Blockchain!</h1>
+  <p>Message: <span id="message">Loading...</span></p>
+  <input id="newMessage" type="text" placeholder="Enter new message" />
+  <button onclick="setMessage()">Update Message</button>
+
+  <script>
+    const contractAddress = "0x690b99BaC23d694796a863Ab3ba7F9ddA4229049";
+    const abi = [
+      { "constant": true, "inputs": [], "name": "getMessage",
+        "outputs": [{ "name": "", "type": "string" }], "type": "function" },
+      { "constant": false, "inputs": [{ "name": "newMessage", "type": "string" }],
+        "name": "setMessage", "outputs": [], "type": "function" }
+    ];
+
+    const web3 = new Web3("http://127.0.0.1:7545");
+    const contract = new web3.eth.Contract(abi, contractAddress);
+
+    async function loadMessage() {
+      const msg = await contract.methods.getMessage().call();
+      document.getElementById("message").innerText = msg;
+    }
+
+    async function setMessage() {
+      const accounts = await web3.eth.getAccounts();
+      const newMsg = document.getElementById("newMessage").value;
+      await contract.methods.setMessage(newMsg).send({ from: accounts[0] });
+      loadMessage();
+    }
+
+    loadMessage();
+  </script>
+</body>
+</html>
